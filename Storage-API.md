@@ -15,7 +15,7 @@ typedef const char *DgStoragePath;
 /* Function pointers for various storage operations */
 
 // Streams (only primitive operations on which others can be built)
-typedef void *(DgStorageOpenFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path, DgStorageFlags flags); // Path has protocol removed
+typedef DgError (DgStorageOpenFunction)(DgStorage *storage, DgStoragePool *pool, void *context, DgStoragePath path, DgStorageFlags flags); // Path has protocol removed
 typedef DgError (DgStorageCloseFunction)(DgStorage *storage, DgStoragePool *pool, void *context);
 
 typedef DgError (DgStorageReadFunction)(DgStorage *storage, DgStoragePool *pool, void *context, size_t size, void *buffer);
