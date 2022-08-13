@@ -1,25 +1,12 @@
 ```cpp
-typedef char *DgFilePath;
 typedef uint16_t DgFileFlags;
-typedef struct DgFile DgFile;
 
 /* Public API */
-DgError DgFileLoad(DgStorage *storage, DgFilePath path, size_t *size, void **buffer);
-DgError DgFileSave(DgStorage *storage, DgFilePath path, size_t size, void *buffer);
-DgError DgFileAppend(DgStorage *storage, DgFilePath path, size_t size, void *buffer);
+DgError DgFileLoad(DgStorage *storage, DgStoragePath path, size_t *size, void **buffer);
+DgError DgFileSave(DgStorage *storage, DgStoragePath path, size_t size, void *buffer);
+DgError DgFileAppend(DgStorage *storage, DgStoragePath path, size_t size, void *buffer);
 
-DgError DgFileOpenStream(DgStream *stream, DgStorage *storage, DgFilePath path, DgFileFlags flags);
-
-/* Private API for file streams */
-/* This is a *provider* for DgStorage streams on the local disk. */
-DgError DgFileOpen(DgStorage *storage, DgFile *this, DgStoragePath path, DgStreamFlags flags);
-DgError DgFileClose(DgStorage *storage, DgFile *this);
-
-DgError DgFileRead(DgStorage *storage, DgFile *this, size_t size, void *buffer);
-DgError DgFileWrite(DgStorage *storage, DgFile *this, size_t size, void *buffer);
-
-size_t DgFileGetPosition(DgStorage *storage, DgFile *this);
-DgError DgFileSetPosition(DgStorage *storage, DgFile *this, DgStreamSetPositionFlags flags, size_t offset);
+DgError DgFileOpenStream(DgStream *stream, DgStorage *storage, DgStoragePath path, DgFileFlags flags);
 ```
 
 ## Example usage
@@ -67,4 +54,31 @@ void load_adverts(size_t size, void *buffer) {
         default: DgLog(DG_LOG_ERROR, "There was an error loading ads!"); break;
     }
 }
+```
+
+# Local File Storage API
+
+This is the API that is used with the Storage API to provide local file stores.
+
+```cpp
+/* Private API for file streams */
+typedef struct DgFile DgFile;
+
+DgError DgFileOpen(DgStorage *storage, DgStoragePool *pool, DgFile **this, DgStoragePath path, DgStorageFlags flags);
+DgError DgFileClose(DgStorage *storage, DgStoragePool *pool, DgFile *this);
+
+DgError DgFileRead(DgStorage *storage, DgStoragePool *pool, DgFile *this, size_t size, void *buffer);
+DgError DgFileWrite(DgStorage *storage, DgStoragePool *pool, DgFile *this, size_t size, void *buffer);
+
+DgError DgFileGetPosition(DgStorage *storage, DgStoragePool *pool, DgFile *this, size_t *position);
+DgError DgFileSetPosition(DgStorage *storage, DgStoragePool *pool, DgFile *this, size_t position);
+DgError DgFileSeek(DgStorage *storage, DgStoragePool *pool, DgFile *this, DgStorageSeekBase base, size_t position);
+
+DgError DgFileDelete(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
+DgError DgFileRename(DgStorage *storage, DgStoragePool *pool, DgStoragePath old_path, DgStorage new_path);
+DgError DgFileCreateFile(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
+DgError DgFileCreateFolder(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
+
+DgError DgFileInitPool(DgStoragePool *this, DgStoragePath protocol, const char *basedir);
+DgError DgFileFreePool(DgStoragePool *this);
 ```
