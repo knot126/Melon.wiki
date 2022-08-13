@@ -11,14 +11,15 @@ DgError DgFileAppend(DgStorage *storage, DgFilePath path, size_t size, void *buf
 DgError DgFileOpenStream(DgStream *stream, DgStorage *storage, DgFilePath path, DgFileFlags flags);
 
 /* Private API for file streams */
-DgError DgFileOpen(DgFile *this, DgStreamFlags flags);
-DgError DgFileClose(DgFile *this);
+/* This is a *provider* for DgStorage streams on the local disk. */
+DgError DgFileOpen(DgStorage *storage, DgFile *this, DgStoragePath path, DgStreamFlags flags);
+DgError DgFileClose(DgStorage *storage, DgFile *this);
 
-DgError DgFileRead(DgFile *this, size_t size, void *buffer);
-DgError DgFileWrite(DgFile *this, size_t size, void *buffer);
+DgError DgFileRead(DgStorage *storage, DgFile *this, size_t size, void *buffer);
+DgError DgFileWrite(DgStorage *storage, DgFile *this, size_t size, void *buffer);
 
-size_t DgFileGetPosition(DgFile *this);
-DgError DgFileSetPosition(DgFile *this, DgStreamSetPositionFlags flags, size_t offset);
+size_t DgFileGetPosition(DgStorage *storage, DgFile *this);
+DgError DgFileSetPosition(DgStorage *storage, DgFile *this, DgStreamSetPositionFlags flags, size_t offset);
 ```
 
 ## Example usage
