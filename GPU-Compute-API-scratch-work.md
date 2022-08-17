@@ -8,7 +8,7 @@ This is a draft API that isn't the real API.
  */
 typedef struct DgDevice DgDevice; // implementation defined (different for OpenCL and Vulkan backend)
 
-DgError DgDeviceInit(DgDevice * const restrict this, DgDevicePhysicalLayout * const restrict layout);
+DgError DgDeviceInit(DgDevice * const restrict this, DgDeviceLayout * const restrict layout);
 void DgDeviceFree(DgDevice * const restrict this);
 
 DgDeviceStatus DgDeviceGetStatus(DgDevice * const restrict this);
@@ -26,6 +26,11 @@ DgError DgDeviceRetriveMemory(DgDevice * const restrict this, void *memory, size
 DgError DgDeviceStartProgramlet(DgDevice * const restrict this, size_t count, size_t id);
 DgError DgDeviceStartProgramletAtFunction(DgDevice * const restrict this, size_t count, size_t id, size_t function_address);
 
+// Utility functions
+DgDeviceHardware *DgDeviceHardwareList(size_t * restrict count, DgDeviceHardware ** restrict hardware);
+```
+
+```c
 /**
  * Programlets are more just bookkeeping and compute kernel management
  */
@@ -48,3 +53,42 @@ size_t DgProgramletGetResultVariable(DgProgramlet * const restrict this, const c
  * I do want to be able to have a "select all devices" mode so you can run things across all devices (cpus, gpus, etc.) so for example if you don't use much of the CPU during a very linear phrase it can do some graphics work for you.
    * Keep the system loaded and make use of all hardware !!!
      * Maybe should have a way to limit performance to keep system from dying a heat death. Espeically with 400W+ video cards...
+ * This module focuses on *data-parallelism*, or running many of the same task at once (graphics, physics, etc.). 
+
+## Examples
+
+```c
+DgDevice *device;
+DgProgramlet *programlet;
+size_t instance;
+
+void render_init(void) {
+    // Error checks skipped ...
+    device = DgAlloc(sizeof *device);
+    graphics_programlet = DgAlloc(sizeof *programlet);
+    
+    // Initialise programlet
+    DgProgramletInit(programlet);
+    DgProgramletLoadSourceFromFile(programlet, NULL, "source://graphics.plet");
+    DgProgramletRecompile(programlet);
+    
+    // Create device
+    DgError status = DgDeviceInit(device, NULL);
+    
+    // Add programlet
+    DgDeviceAddProgramlet(device, programlet, &instance);
+}
+
+void render_update(void) {
+    if (!DgDeviceGetStatus(device)) { // Okay!
+        DgDeviceWait(device);
+    }
+}
+
+void render_free(void) {
+    DgDeviceFree(device);
+    DgProgramletFree(programlet);
+    DgFree(programlet);
+    DgFree(device);
+}
+```
