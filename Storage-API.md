@@ -1,3 +1,7 @@
+> **NOTE**
+> 
+> This is rather complicated, partially due to the way that storage works. But if there is anything that can be simplified, then it should be.
+
 ## Idea
 
 The storage API unifies the many different kinds of storage there can be by using pools. Each pool represents a local folder or archive file, remote server for storage or a ramdisk in memory, or any other kind of storage.
