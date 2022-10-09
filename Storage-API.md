@@ -6,6 +6,28 @@ For example, I could create a local file pool at `/home/$USER/Documents` with pr
 
 The main `DgStorage` object holds the configuration and shouldn't be confused with the pools themselves.
 
+Types of pools, for example ones that work on the native file system or ones that work with ZIP files, are called *pool classes*. In order to make the API generic and portable, the Storage API does not work with pool classes itself; you must also import a module that can take care of pool classes in order to configure a single storage pool.
+
+For example, you need to import the `filesystem` module to create file system pools; for example:
+
+```c
+DgStoragePool *DgFilesystemCreatePool(DgStoragePool *pool, DgStoragePath protocol, DgStoragePath base_folder);
+
+int main(void) {
+    DgStorage storage;
+    
+    DgStorageInit(&storage);
+    DgStorageAdd(&storage, DgFilesystemCreatePool(&pool, "fs", "/home/user/.melon-test/"));
+    
+    DgStream stream;
+    DgStreamInit(&storage, &stream, "fs://myfile.txt", DG_STREAM_READ | DG_STREAM_WRITE);
+    DgStreamWriteUnsigned32(&storage, &stream, 0xFFFFFFFF);
+    DgStreamFree(&storage, &stream);
+    
+    DgStorageRemove(&storage, "fs");
+}
+```
+
 ## Examples
 
 ```c
@@ -32,6 +54,9 @@ typedef DgError (DgStorageCreateFileFunction)(DgStorage *storage, DgStoragePool 
 typedef DgError (DgStorageCreateFolderFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
 typedef DgError (DgStorageGetObjectTypeFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path, DgStorageObjectType *type);
 
+// Specific config destruction
+typedef DgError (DgStorageFreeSpecificConfig)(DgStorage *storage, DgStoragePool *pool);
+
 // Template storage pool type
 // Pool info contains needed identifiers like protocol strings and pointers to read and write functions
 typedef struct DgStoragePool {
@@ -56,12 +81,12 @@ typedef struct DgStorage {
     size_t pools_count;
 } DgStorage;
 
-DgError DgStorageInit(DgStorage *this, default);
+DgError DgStorageInit(DgStorage *this);
 DgError DgStorageFree(DgStorage *this);
 
 // Pool manegement
 DgError DgStorageAddPool(DgStorage *this, DgStoragePool *pool);
-DgError DgStorageRemovePool(DgStorage *this, DgStoragePath protocol);
+DgError DgStorageRemovePool(DgStorage *this, DgStoragePath protocol); // Automatically calls free!
 DgError DgStorageGetPool(DgStorage *this, DgStoragePath protocol, DgStoragePool **pool);
 bool DgStorageHasPool(DgStorage *this, DgStoragePath protocol);
 DgError DgStorageRenamePool(DgStorage *this, DgStoragePath old_protocol, DgStoragePath new_protocol);
