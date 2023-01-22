@@ -2,11 +2,35 @@ The **Obfuscation API** can be used to scramble data so that it is harder to fin
 
 This API might be a good choice for learning about ciphers and cryptanalysis, or obfuscating nonsensitive data such as save files or game data files.
 
-## The lean and mean API
+## The simple API
 
-If you use the [Lean API variant](Lean API variant), you will see two functions:
+If you use the default (simple) obfuscation API, you will see two functions:
 
 ```c
 void DgObfuscateData(const char * restrict key, size_t length, uint8_t * restrict data);
 void DgDeobfuscateData(const char * restrict key, size_t length, uint8_t * restrict data);
 ```
+
+These work on already allocated memory blocks and an obfuscation (encryption) key, as you can probably guess. You can just call `DgObfuscateData` to obfuscate and `DgDeobfuscateData` to deobfuscate.
+
+For example, if I have a save file I want to encrypt, I can write:
+
+```c
+char save_data[] = "<save name=\"Someone\"><highscore date=\"2008-12-15\" value=\"17628\" type=\"endless\"/></save>";
+size_t size = DgStringLength(save_data);
+
+DgObfuscateData("l33tg4m35", size, save_data);
+DgFileSave(NULL, "user://save0.xml", size, save_data);
+```
+
+And to decrypt it:
+
+```c
+size_t length;
+char *save_data;
+
+DgFileLoad(NULL, "user://save0.xml", &length, &save_data);
+DgDeobfuscateData("l33tg4m35", size, save_data);
+```
+
+## The complex API
