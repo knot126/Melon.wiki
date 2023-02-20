@@ -8,7 +8,7 @@ The storage API abstracts the many different kinds of storage there can be by us
 
 Types of pools, for example ones that work on the native file system or ones that work with ZIP files, are called *pool classes* or *pool types*. In order to make the API generic and portable, the Storage API does not work with pool classes itself. Each storage class must create the pool and is responsible for most of the heavy work, like making sure the call makes sense for the storage type and making the function calls.
 
-For example, you need to import the `filesystem` module to create file system pools; for example:
+Here is an example which uses a filesystem module to create a pool, then writes a file called "myfile.txt" to that pool.
 
 ```c
 DgStoragePool *DgFilesystemCreatePool(DgStoragePool *pool, DgStoragePath protocol, DgStoragePath base_folder);
