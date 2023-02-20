@@ -4,13 +4,9 @@
 
 ## Idea
 
-The storage API unifies the many different kinds of storage there can be by using pools. Each pool represents a local folder or archive file, remote server for storage or a ramdisk in memory, or any other kind of storage.
+The storage API abstracts the many different kinds of storage there can be by using *storage pools*, which are collections of files and folders on one type of storage. A pool could be a local folder or archive file, remote server for storage or a ramdisk in memory, or any other kind of storage.
 
-For example, I could create a local file pool at `/home/$USER/Documents` with protocol `user` and open a file from `user://savegame.xml`. I could also create a remote HTTP pool to `192.168.1.1:8000` with protocol `asset-server` and load assets from `asset-server://logo.png`. Or if I really wanted to, I could create a generic HTTP pool with protocol `http` to get any file on the internet: `http://example.com/server-list.json`.
-
-The main `DgStorage` object holds the configuration and shouldn't be confused with the pools themselves.
-
-Types of pools, for example ones that work on the native file system or ones that work with ZIP files, are called *pool classes*. In order to make the API generic and portable, the Storage API does not work with pool classes itself; you must also import a module that can take care of pool classes in order to configure a single storage pool.
+Types of pools, for example ones that work on the native file system or ones that work with ZIP files, are called *pool classes* or *pool types*. In order to make the API generic and portable, the Storage API does not work with pool classes itself. Each storage class must create the pool and is responsible for most of the heavy work, like making sure the call makes sense for the storage type and making the function calls.
 
 For example, you need to import the `filesystem` module to create file system pools; for example:
 
