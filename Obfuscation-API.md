@@ -34,3 +34,15 @@ DgDeobfuscateData("l33tg4m35", size, save_data);
 ```
 
 ## The complex API
+
+The complex API provides more functions as well as some generic wrapper functions:
+
+```c
+void DgObfuscate_Rot13(size_t length, uint8_t * restrict data);
+void DgObfuscate_Polyalphabetic(const char * restrict key, char static_shift, size_t size, uint8_t * restrict data);
+void DgDeobfuscate_Polyalphabetic(const char * restrict key, char static_shift, size_t size, uint8_t * restrict data);
+void DgObfuscate_SEA1(const char * restrict key, size_t length, uint8_t * restrict data);
+
+void DgObfuscateData(DgObfuscateAlgorithm algorithm, const char * restrict key, size_t length, uint8_t * restrict data);
+void DgDeobfuscateData(DgObfuscateAlgorithm algorithm, const char * restrict key, size_t length, uint8_t * restrict data);
+```
