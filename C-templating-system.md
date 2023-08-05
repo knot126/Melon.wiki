@@ -14,10 +14,11 @@ So what will we probably need it to do?
 typedef struct TYPE {
     union {
         float data[NUM];
-        @each_entry({'x', 'y', 'z', 'w'}, NUM)
+        @each_entry(float, {'x', 'y', 'z', 'w'}, NUM)
     };
 } TYPE;
 ```
+
 > **TODO: How to handle x, y, z alias?**
 > 
 > For here: `@each_entry(array, max)` -> creates an anonymous struct with entries named after the elements in order, with at most NUM entries
