@@ -4,7 +4,7 @@
 
 The **Crypto API** provides easy to use wrapper APIs for various cryptographic operations. The API is not currently complete and only random number generation is supported at the moment.
 
-It should be noted that only random number generaion and unauthenticated ChaCha20 symmetric encryption is available without libsodium. 
+It should be noted that only random number generaion and unauthenticated ChaCha20 symmetric encryption is available without libsodium. Random numbers and basic ChaCha20 are relatively easy to get right, but other things aren't and we don't want to risk bad crypto.
 
 ## Random numbers
 
