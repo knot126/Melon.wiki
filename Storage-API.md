@@ -21,7 +21,7 @@ int main(void) {
     
     DgStream stream;
     DgStreamInit(&storage, &stream, "fs://myfile.txt", DG_STREAM_READ | DG_STREAM_WRITE);
-    DgStreamWriteUnsigned32(&storage, &stream, 0xFFFFFFFF);
+    DgStreamWriteUInt32(&storage, &stream, 0xFFFFFFFF);
     DgStreamFree(&storage, &stream);
     
     DgStorageRemove(&storage, "fs");
@@ -139,7 +139,26 @@ DgError DgStreamSeek(DgStream *context, DgStorageSeekBase base, int64_t offset);
 size_t DgStreamLength(DgStream *context);
 
 // Even more functions!
-#include "storage_generated.h"
-
-DgError DgStreamWriteString(DgStream * restrict context, const char * restrict data);
+// Reads
+DgError DgStreamReadInt8(DgStream *context, int8_t* data);
+DgError DgStreamReadUInt8(DgStream *context, uint8_t* data);
+DgError DgStreamReadInt16(DgStream *context, int16_t* data);
+DgError DgStreamReadUInt16(DgStream *context, uint16_t* data);
+DgError DgStreamReadInt32(DgStream *context, int32_t* data);
+DgError DgStreamReadUInt32(DgStream *context, uint32_t* data);
+DgError DgStreamReadInt64(DgStream *context, int64_t* data);
+DgError DgStreamReadUInt64(DgStream *context, uint64_t* data);
+DgError DgStreamReadFloat32(DgStream *context, float* data);
+DgError DgStreamReadFloat64(DgStream *context, double* data);
+// Writes
+DgError DgStreamWriteInt8(DgStream *context, int8_t data);
+DgError DgStreamWriteUInt8(DgStream *context, uint8_t data);
+DgError DgStreamWriteInt16(DgStream *context, int16_t data);
+DgError DgStreamWriteUInt16(DgStream *context, uint16_t data);
+DgError DgStreamWriteInt32(DgStream *context, int32_t data);
+DgError DgStreamWriteUInt32(DgStream *context, uint32_t data);
+DgError DgStreamWriteInt64(DgStream *context, int64_t data);
+DgError DgStreamWriteUInt64(DgStream *context, uint64_t data);
+DgError DgStreamWriteFloat32(DgStream *context, float data);
+DgError DgStreamWriteFloat64(DgStream *context, double data);
 ```
