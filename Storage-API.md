@@ -28,14 +28,17 @@ int main(void) {
 }
 ```
 
-## Examples
+## Header
+
+Here is a simplified header file containing only the symbols that are needed to use the API:
 
 ```c
+
 // String type for the path
 typedef const char *DgStoragePath;
 
 // The FILE*-like object
-typedef void *DgStorageStreamContext;
+typedef struct DgStream DgStream;
 
 // Type of storage object
 typedef enum DgStorageObjectType {
@@ -58,58 +61,14 @@ typedef enum DgStorageSeekBase {
 typedef enum DgStorageFlags {
 	DG_STREAM_READ = (1 << 0),
 	DG_STREAM_WRITE = (1 << 1),
-	DG_STREAM_APPEND = (1 << 2),
+	DG_STREAM_START_AT_END = (1 << 2),
+	DG_STREAM_DONT_OVERWRITE = (1 << 3),
 } DgStorageFlags;
 
 /** Function pointers for various storage and stream operations */
 /** @note Please update the wiki if any of these things change! */
 typedef struct DgStorage DgStorage;
 typedef struct DgStoragePool DgStoragePool;
-
-// Streams (only primitive operations on which others can be built)
-typedef DgError (*DgStorageOpenFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext *context, DgStoragePath path, DgStorageFlags flags); // Path has protocol removed
-typedef DgError (*DgStorageCloseFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context);
-
-typedef DgError (*DgStorageReadFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context, size_t size, void *buffer);
-typedef DgError (*DgStorageWriteFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context, size_t size, void *buffer);
-
-typedef DgError (*DgStorageGetPositionFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context, size_t *position);
-typedef DgError (*DgStorageSetPositionFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context, size_t position);
-typedef DgError (*DgStorageSeekFunction)(DgStorage *storage, DgStoragePool *pool, DgStorageStreamContext context, DgStorageSeekBase base, size_t offset);
-
-// Filesystems
-typedef DgError (*DgStorageDeleteFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
-typedef DgError (*DgStorageRenameFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath old_path, DgStoragePath new_path);
-typedef DgError (*DgStorageCreateFileFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
-typedef DgError (*DgStorageCreateFolderFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path);
-typedef DgError (*DgStorageTypeFunction)(DgStorage *storage, DgStoragePool *pool, DgStoragePath path, DgStorageObjectType *type);
-
-// Specific config destruction
-typedef DgError (*DgStorageFreeSpecificConfig)(DgStoragePool *pool);
-
-/**
- * The storage function array/pointer.
- */
-typedef struct DgStorageFunctions {
-	// Storage functions
-	DgStorageCreateFileFunction create_file;
-	DgStorageCreateFolderFunction create_folder;
-	DgStorageTypeFunction type;
-	DgStorageRenameFunction rename;
-	DgStorageDeleteFunction delete;
-	
-	/// Stream functions (@todo rename to DgStream)
-	DgStorageOpenFunction open;
-	DgStorageCloseFunction close;
-	DgStorageReadFunction read;
-	DgStorageWriteFunction write;
-	DgStorageGetPositionFunction get_position;
-	DgStorageSetPositionFunction set_position;
-	DgStorageSeekFunction seek;
-	
-	// Specific config destruction
-	DgStorageFreeSpecificConfig free_specific_config;
-} DgStorageFunctions;
 
 /**
  * Configuration for a single pool, which can be an instance of one of many pool
@@ -158,4 +117,29 @@ DgStorageObjectType DgStorageType(DgStorage *this, DgStoragePath path, DgStorage
 
 // Generic pool free function
 DgError DgStoragePoolFree(DgStoragePool *pool);
+
+/* Abstract stream API */
+typedef struct DgStream {
+	DgStorage *storage;
+	DgStoragePool *pool;
+	void *context;
+} DgStream;
+
+DgError DgStreamOpen(DgStorage *this, DgStream *context, DgStoragePath path, DgStorageFlags flags);
+DgError DgStreamClose(DgStream *context);
+
+DgError DgStreamRead(DgStream *context, size_t size, void *buffer);
+DgError DgStreamWrite(DgStream *context, size_t size, void *buffer);
+
+DgError DgStreamGetPosition(DgStream *context, size_t *position);
+DgError DgStreamSetPosition(DgStream *context, size_t position);
+DgError DgStreamSeek(DgStream *context, DgStorageSeekBase base, int64_t offset);
+
+// Extra functions
+size_t DgStreamLength(DgStream *context);
+
+// Even more functions!
+#include "storage_generated.h"
+
+DgError DgStreamWriteString(DgStream * restrict context, const char * restrict data);
 ```
