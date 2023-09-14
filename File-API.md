@@ -5,8 +5,6 @@ typedef uint16_t DgFileFlags;
 DgError DgFileLoad(DgStorage *storage, DgStoragePath path, size_t *size, void **buffer);
 DgError DgFileSave(DgStorage *storage, DgStoragePath path, size_t size, void *buffer);
 DgError DgFileAppend(DgStorage *storage, DgStoragePath path, size_t size, void *buffer);
-
-DgError DgFileOpenStream(DgStream *stream, DgStorage *storage, DgStoragePath path, DgFileFlags flags);
 ```
 
 ## Example usage
@@ -29,18 +27,6 @@ void example(void) {
     // ... maybe do something with the file ...
     
     DgFileSave(NULL, "assets://otherfile.txt", buffer_length, buffer);
-}
-
-void another_example(void) {
-    DgStream stream;
-    
-    // Opening a stream and then using DgStream generic interface
-    if (DgFileOpenStream(&stream, NULL, "user://helloworld.txt", DG_FILE_READ | DG_FILE_WRITE) != DG_ERROR_SUCCESSFUL) {
-        return;
-    }
-    
-    DgStreamWriteString(&stream, "Hello, DgStream!\n");
-    DgStreamFree(&stream);
 }
 
 void load_adverts(size_t size, void *buffer) {
